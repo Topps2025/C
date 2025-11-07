@@ -45,11 +45,19 @@ void Showmenu()
 	printf("***** ************* *****\n");
 }//相比从前可读性提高，C语言要用\n换行
 //设计添加联系人的函数
-void Addperson(struct Addressbook *book)
+void Addperson(struct Addressbook* book)
 {
+	char t_name[20];
 	printf("请输入姓名\n");
-	scanf("%s", &book->person_arr[book->Size].m_name);
-	
+	scanf("%s", t_name);
+	int t_num = Findperson(book, t_name);
+	while (t_num >= 0)
+	{
+		printf("通讯录中已有重复姓名，请重新输入\n");
+		scanf("%s", t_name);
+		t_num = Findperson(book, t_name);
+	}
+	strcpy(book->person_arr[book->Size].m_name,t_name);
 	printf("请输入性别\n男->1\n女->0\n");
 	scanf("%d", &book->person_arr[book->Size].m_sex);
 	while (book->person_arr[book->Size].m_sex != 1 && book->person_arr[book->Size].m_sex != 0)//这里要用逻辑运算符&&
@@ -61,9 +69,9 @@ void Addperson(struct Addressbook *book)
 	printf("请输入年龄\n");
 	scanf("%d", &book->person_arr[book->Size].m_age);
 	printf("请输入住址\n");
-	scanf("%s", &book->person_arr[book->Size].m_address);
+	scanf("%s", book->person_arr[book->Size].m_address);
 	printf("请输入联系方式\n");
-	scanf("%s", &book->person_arr[book->Size].m_phone);
+	scanf("%s", book->person_arr[book->Size].m_phone);
 
 	book->Size++;
 }
@@ -89,13 +97,11 @@ void Showperson(struct Addressbook* book)
 	}
 }
 //设计一个根据姓名检索联系人并返回其在通讯录位置的函数
-int Findperson(struct Addressbook* book)
+int Findperson(struct Addressbook* book,char *f_person)
 {
-	char f_person[20];
-	scanf("%s", f_person);
 	for (int i = 0; i < book->Size; i++)
 	{
-		if (strcmp(book->person_arr->m_name, f_person)==0)//注意C语言中的字符串比较		strcmp函数可以比较字符串
+		if (strcmp(book->person_arr[i].m_name, f_person)==0)//注意C语言中的字符串比较		strcmp函数可以比较字符串
 		{
 			return i;
 		}
@@ -106,8 +112,9 @@ int Findperson(struct Addressbook* book)
 void Deleteperson(struct Addressbook* book)
 {
 	printf("请输入要删除的联系人");
-	
-	 int t_number = Findperson(book);
+	char t_name[20];
+	scanf("%s", t_name);
+	 int t_number = Findperson(book,t_name);
 	 if (t_number == -1)
 	 {
 		 printf("联系人不存在");
